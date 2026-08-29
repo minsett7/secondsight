@@ -1,0 +1,110 @@
+{
+  "users": [
+    {
+      "id": "u_seller",
+      "name": "Ko Min",
+      "nameMy": "ကိုမင်း",
+      "city": "Yangon",
+      "bio": "Sells phones and small appliances. Prefers mall meetups.",
+      "memberSince": "2023-04",
+      "completedDeals": 8,
+      "failedDeals": 1,
+      "avgRating": 4.6,
+      "cancellations": 0,
+      "noShows": 0,
+      "ghosts": 0,
+      "itemNotAsDescribed": 0,
+      "openRequests": 0
+    },
+    {
+      "id": "u_buyer",
+      "name": "Aye Aye",
+      "nameMy": "အေးအေး",
+      "city": "Yangon",
+      "bio": "Buys used electronics. Sometimes cancels after work runs late.",
+      "memberSince": "2024-11",
+      "completedDeals": 3,
+      "failedDeals": 0,
+      "avgRating": 4.1,
+      "cancellations": 2,
+      "noShows": 1,
+      "ghosts": 0,
+      "itemNotAsDescribed": 0,
+      "openRequests": 1
+    },
+    {
+      "id": "u_thiri",
+      "name": "Thiri",
+      "nameMy": "သီရိ",
+      "city": "Mandalay",
+      "bio": "Cycles and camera gear. New to SecondSight.",
+      "memberSince": "2026-07",
+      "completedDeals": 1,
+      "failedDeals": 0,
+      "avgRating": 5,
+      "cancellations": 0,
+      "noShows": 0,
+      "ghosts": 0,
+      "itemNotAsDescribed": 0,
+      "openRequests": 0
+    }
+  ],
+  "listings": [
+    {
+      "id": "l1",
+      "sellerId": "u_seller",
+      "title": "iPhone 12 64GB",
+      "titleMy": "အိုင်ဖုန်း ၁၂",
+      "category": "phone",
+      "priceKyat": 300000,
+      "city": "Yangon",
+      "condition": "Good — light scratches on back",
+      "description": "Battery about 84%. Face ID works. Charger not included. Prefer meeting at Junction Mawtin.",
+      "sold": false,
+      "createdAt": "2026-08-27T09:00:00.000Z"
+    },
+    {
+      "id": "l2",
+      "sellerId": "u_thiri",
+      "title": "Giant City Bike",
+      "titleMy": "ဆိုင်ကယ်မဟုတ် စက်ဘီး",
+      "category": "bike",
+      "priceKyat": 180000,
+      "city": "Mandalay",
+      "condition": "Used — tires recently changed",
+      "description": "Adult city bike, 21 speed. Pickup near 78th Street.",
+      "sold": false,
+      "createdAt": "2026-08-26T04:00:00.000Z"
+    },
+    {
+      "id": "l3",
+      "sellerId": "u_seller",
+      "title": "Tiger Rice Cooker 1.8L",
+      "titleMy": "ထမင်းပေါင်းအိုး",
+      "category": "appliance",
+      "priceKyat": 45000,
+      "city": "Yangon",
+      "condition": "Very good",
+      "description": "Works well. Inner pot has light marks. Cash on meetup.",
+      "sold": false,
+      "createdAt": "2026-08-25T11:30:00.000Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "listingId": "l1",
+      "from": "u_buyer",
+      "text": "Hi Ko Min — is the iPhone 12 still available? Battery still around 84%?",
+      "at": "2026-08-28T08:12:00.000Z"
+    },
+    {
+      "id": "m2",
+      "listingId": "l1",
+      "from": "u_seller",
+      "text": "Yes Aye, still available. Battery 84%, Face ID ok. I can meet at Junction Mawtin food court.",
+      "at": "2026-08-28T08:20:00.000Z"
+    }
+  ],
+  "deals": []
+}
