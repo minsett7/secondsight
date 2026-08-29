@@ -7,7 +7,7 @@ import httpx
 
 from fixtures import fixture_from_messages
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+DEFAULT_MODEL = "gemini-3.6-flash"
 TIMEOUT = 20.0
 
 PROMPT = """You are SecondSight, a trust chaperone for Myanmar second-hand meetups.
@@ -56,14 +56,17 @@ def rate_deal(body: dict) -> tuple[dict, str]:
     if not key:
         return fallback, "fixture"
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={key}"
+    # Read this at request time so values loaded from .env after module import,
+    # as well as deployment environment changes, are respected.
+    model = os.getenv("GEMINI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload = {
         "contents": [{"role": "user", "parts": [{"text": PROMPT.format(data=json.dumps(body))}]}],
-        "generationConfig": {"temperature": 0.3, "responseMimeType": "application/json"},
+        "generationConfig": {"responseMimeType": "application/json"},
     }
     try:
         with httpx.Client(timeout=TIMEOUT) as client:
-            res = client.post(url, json=payload)
+            res = client.post(url, headers={"x-goog-api-key": key}, json=payload)
         if res.status_code >= 400:
             return fallback, "fixture"
         data = res.json()

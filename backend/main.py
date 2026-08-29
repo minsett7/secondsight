@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException
@@ -11,7 +12,10 @@ import store
 from rater import rate_deal
 from fixtures import DEMO_RATE, RISKY_RATE
 
-load_dotenv()
+ENV_PATH = Path(__file__).with_name(".env")
+# A checked-out local .env should win over stale shell variables. Deployments do
+# not contain this ignored file, so their platform-provided environment is used.
+load_dotenv(ENV_PATH, override=ENV_PATH.exists())
 
 app = FastAPI(title="SecondSight API", version="1.0.0")
 
