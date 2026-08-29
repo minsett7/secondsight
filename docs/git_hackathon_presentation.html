@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git & GitHub for Hackathon Team Collaboration</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --bg-secondary: #161b22;
+  --bg-tertiary: #21262d; 
+  --text: #c9d1d9;
+  --text-secondary: #8b949e;
+  --accent: #58a6ff;
+  --accent-green: #3fb950;
+  --accent-purple: #a371f7;
+  --accent-orange: #f0883e;
+  --accent-red: #f85149;
+  --border: #30363d;
+  --code-bg: #161b22;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #010409;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+.presentation-container {
+  width: 100%;
+  max-width: 900px;
+  background: var(--bg);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  min-height: 600px;
+}
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--bg-tertiary);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-green));
+  transition: width 0.3s ease;
+  width: 9%;
+}
+.slide-counter {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  padding: 4px 10px;
+  border-radius: 12px;
+  z-index: 10;
+}
+.slide {
+  display: none;
+  padding: 48px 40px 80px;
+  min-height: 520px;
+  animation: fadeIn 0.3s ease;
+}
+.slide.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.slide-content.center {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 480px;
+}
+.icon-large { font-size: 64px; margin-bottom: 16px; }
+.title {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-green));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.subtitle { font-size: 18px; color: var(--text-secondary); margin: 0 0 24px; }
+.goal-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  max-width: 500px;
+}
+.goal-text { margin: 0; font-size: 15px; }
+.diagram-box { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.diagram-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.box { padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.dev { background: var(--bg-tertiary); border: 1px solid var(--border); }
+.github { background: linear-gradient(135deg, #6e40c9, #8957e5); color: white; }
+.project { background: var(--accent-green); color: #0d1117; }
+.arrow { color: var(--accent); font-size: 18px; font-weight: bold; }
+.slide-title { font-size: 26px; font-weight: 700; margin: 0 0 24px; color: var(--text); }
+.two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+.card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.git-card { border-top: 3px solid var(--accent-orange); }
+.github-card { border-top: 3px solid var(--accent-purple); }
+.card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.card-header h3 { margin: 0; font-size: 18px; }
+.card-header .icon { font-size: 24px; }
+.card-desc { font-size: 14px; color: var(--text-secondary); margin: 0 0 12px; }
+.feature-list { list-style: none; padding: 0; margin: 0; }
+.feature-list li { padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
+.feature-list li:last-child { border-bottom: none; }
+.comparison-bar { display: flex; align-items: center; justify-content: center; gap: 16px; background: var(--bg-secondary); border-radius: 10px; padding: 14px; }
+.tag { padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; }
+.git-tag { background: rgba(240,136,62,0.15); color: var(--accent-orange); }
+.github-tag { background: rgba(163,113,247,0.15); color: var(--accent-purple); }
+.vs { color: var(--text-secondary); font-weight: 700; }
+.terms-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.term-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+.term-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+.term-card h4 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
+.term-card p { margin: 0; font-size: 12px; color: var(--text-secondary); }
+.flow-diagram { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--bg-secondary); border-radius: 10px; padding: 16px; }
+.flow-box { padding: 8px 14px; background: var(--bg-tertiary); border-radius: 6px; font-size: 13px; font-weight: 600; }
+.flow-box.highlight { background: var(--accent-green); color: #0d1117; }
+.flow-arrow { color: var(--accent); font-size: 16px; }
+.workflow-subtitle { font-size: 16px; color: var(--text-secondary); margin: -16px 0 20px; }
+.branch-diagram { background: var(--bg-secondary); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+.main-line { text-align: center; margin-bottom: 20px; }
+.main-node { display: inline-block; padding: 10px 28px; background: var(--accent-green); color: #0d1117; border-radius: 20px; font-weight: 700; font-size: 15px; }
+.branch-lines { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.branch-line { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.branch-node { padding: 8px 12px; background: var(--bg-tertiary); border: 1px solid var(--accent); border-radius: 6px; font-size: 12px; font-family: 'SF Mono', Monaco, monospace; color: var(--accent); }
+.branch-label { font-size: 12px; color: var(--text-secondary); }
+.merge-arrow { text-align: center; color: var(--accent-green); font-weight: 600; font-size: 14px; }
+.rule-box { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.3); border-radius: 10px; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+.rule-box.small { padding: 10px 16px; margin-top: 16px; }
+.rule-box p { margin: 0; font-size: 14px; }
+.rule-icon { font-size: 20px; }
+.step-desc { font-size: 15px; color: var(--text-secondary); margin: -16px 0 16px; }
+.code-block { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+.code-block.small { margin-bottom: 12px; }
+.code-header { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: var(--bg-tertiary); border-bottom: 1px solid var(--border); }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.red { background: #ff5f56; }
+.yellow { background: #ffbd2e; }
+.green { background: #27c93f; }
+.code-title { margin-left: 6px; font-size: 12px; color: var(--text-secondary); }
+.code-block pre { margin: 0; padding: 14px 18px; overflow-x: auto; }
+.code-block code {
+  font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.prompt { color: var(--accent-green); margin-right: 4px; }
+.comment { color: var(--text-secondary); }
+.string { color: #a5d6ff; }
+.output-box { background: var(--bg-tertiary); border-radius: 8px; padding: 12px 18px; margin-bottom: 16px; font-family: monospace; font-size: 13px; }
+.output-line { display: block; color: var(--text-secondary); }
+.output-line:first-child { color: var(--accent-green); }
+.simple-flow { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.sf-box { padding: 8px 14px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-weight: 600; }
+.sf-box.highlight { background: var(--accent-green); color: #0d1117; border-color: var(--accent-green); }
+.sf-arrow { color: var(--accent); font-size: 16px; }
+.pr-flow { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 24px; }
+.pr-step { display: flex; align-items: center; gap: 12px; }
+.pr-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+.main-circle { background: var(--accent-green); color: #0d1117; }
+.pr-text { font-size: 15px; font-weight: 600; }
+.pr-arrow { color: var(--text-secondary); font-size: 18px; }
+.checklist { background: var(--bg-secondary); border-radius: 12px; padding: 20px; }
+.checklist h4 { margin: 0 0 12px; font-size: 15px; }
+.checklist ul { list-style: none; padding: 0; margin: 0 0 12px; }
+.checklist li { padding: 6px 0; font-size: 14px; color: var(--text-secondary); }
+.hackathon-note { margin: 0; font-size: 14px; color: var(--accent-orange); }
+.conflict-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+.conflict-header { padding: 10px 16px; background: rgba(248,81,73,0.1); color: var(--accent-red); font-size: 14px; font-weight: 600; }
+.conflict-code { margin: 0; padding: 14px 18px; font-family: monospace; font-size: 13px; line-height: 1.8; }
+.conflict-marker { color: var(--accent-red); }
+.conflict-yours { color: var(--accent-orange); }
+.conflict-theirs { color: var(--accent-green); }
+.resolution { margin-bottom: 16px; }
+.res-header { font-size: 14px; font-weight: 600; color: var(--accent-green); margin-bottom: 10px; }
+.tip-box { background: rgba(88,166,255,0.1); border: 1px solid rgba(88,166,255,0.3); border-radius: 10px; padding: 14px 18px; display: flex; align-items: center; gap: 10px; }
+.tip-box p { margin: 0; font-size: 14px; }
+.tip-icon { font-size: 20px; }
+.rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.rule-item { display: flex; gap: 12px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.rule-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+.rule-content h4 { margin: 0 0 4px; font-size: 14px; }
+.rule-content p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.rule-content code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+.cheat-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
+.cheat-block { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cheat-code { margin: 0; padding: 14px 16px; font-family: monospace; font-size: 12px; line-height: 1.8; overflow-x: auto; }
+.workflow-summary { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+.workflow-summary h4 { margin: 0 0 16px; font-size: 14px; color: var(--accent); }
+.workflow-steps { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ws-step { padding: 6px 14px; background: var(--bg-tertiary); border-radius: 6px; font-size: 12px; font-weight: 600; width: 100%; text-align: center; }
+.ws-step.highlight { background: var(--accent-green); color: #0d1117; }
+.ws-arrow { color: var(--text-secondary); font-size: 12px; }
+.nav-buttons {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+}
+.nav-btn { padding: 10px 20px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-tertiary); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.nav-btn:hover { background: var(--border); border-color: var(--accent); }
+.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (max-width: 640px) {
+  .two-column, .terms-grid, .rules-grid, .cheat-grid, .branch-lines { grid-template-columns: 1fr; }
+  .slide { padding: 40px 20px 80px; }
+  .title { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="presentation-container" id="presentation">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="slide-counter" id="slideCounter">1 / 11</div>
+
+  <div class="slide active" id="slide1">
+    <div class="slide-content center">
+      <div class="icon-large">🌿</div>
+      <h1 class="title">Git & GitHub for Team Collaboration</h1>
+      <p class="subtitle">Simple workflow for our 4-member hackathon team</p>
+      <div class="goal-box"><p class="goal-text"><strong>Goal:</strong> Build together without breaking each other's code.</p></div>
+      <div class="diagram-box">
+        <div class="diagram-row"><span class="box dev">👤 Dev 1</span><span class="arrow">→</span><span class="box github">GitHub</span><span class="arrow">→</span><span class="box project">📦 One Project</span></div>
+        <div class="diagram-row"><span class="box dev">👤 Dev 2</span><span class="arrow">→</span><span class="box github">GitHub</span></div>
+        <div class="diagram-row"><span class="box dev">👤 Dev 3</span><span class="arrow">→</span><span class="box github">GitHub</span></div>
+        <div class="diagram-row"><span class="box dev">👤 Dev 4</span><span class="arrow">→</span><span class="box github">GitHub</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide2">
+    <div class="slide-content">
+      <h2 class="slide-title">Git vs GitHub</h2>
+      <div class="two-column">
+        <div class="card git-card">
+          <div class="card-header"><span class="icon">⚙️</span><h3>Git</h3></div>
+          <p class="card-desc">A version-control system running on <strong>our computers</strong>.</p>
+          <ul class="feature-list"><li>Track code changes</li><li>Create checkpoints</li><li>Create branches</li><li>Restore previous versions</li></ul>
+        </div>
+        <div class="card github-card">
+          <div class="card-header"><span class="icon">🐙</span><h3>GitHub</h3></div>
+          <p class="card-desc">An <strong>online platform</strong> for Git repositories.</p>
+          <ul class="feature-list"><li>Share code</li><li>Collaborate</li><li>Review changes</li><li>Merge team work</li></ul>
+        </div>
+      </div>
+      <div class="comparison-bar">
+        <span class="tag git-tag">Git = Version Control</span><span class="vs">vs</span><span class="tag github-tag">GitHub = Team Collaboration</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide3">
+    <div class="slide-content">
+      <h2 class="slide-title">Important Git Terms</h2>
+      <div class="terms-grid">
+        <div class="term-card"><span class="term-icon">📁</span><h4>Repository</h4><p>Our project</p></div>
+        <div class="term-card"><span class="term-icon">💾</span><h4>Commit</h4><p>A saved checkpoint</p></div>
+        <div class="term-card"><span class="term-icon">🌿</span><h4>Branch</h4><p>A separate workspace</p></div>
+        <div class="term-card"><span class="term-icon">⬆️</span><h4>Push</h4><p>Send changes to GitHub</p></div>
+        <div class="term-card"><span class="term-icon">⬇️</span><h4>Pull</h4><p>Get latest from GitHub</p></div>
+        <div class="term-card"><span class="term-icon">🔀</span><h4>Pull Request</h4><p>Request to merge work</p></div>
+        <div class="term-card"><span class="term-icon">🔧</span><h4>Merge</h4><p>Combine into main</p></div>
+      </div>
+      <div class="flow-diagram">
+        <span class="flow-box">Branch</span><span class="flow-arrow">→</span>
+        <span class="flow-box">Commit</span><span class="flow-arrow">→</span>
+        <span class="flow-box">Push</span><span class="flow-arrow">→</span>
+        <span class="flow-box">PR</span><span class="flow-arrow">→</span>
+        <span class="flow-box highlight">Merge</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide4">
+    <div class="slide-content">
+      <h2 class="slide-title">Our Team Workflow</h2>
+      <p class="workflow-subtitle">We use <strong>GitHub Flow</strong></p>
+      <div class="branch-diagram">
+        <div class="main-line"><span class="main-node">main</span></div>
+        <div class="branch-lines">
+          <div class="branch-line"><span class="branch-node">feature/login-ui</span><span class="branch-label">Frontend</span></div>
+          <div class="branch-line"><span class="branch-node">feature/backend-api</span><span class="branch-label">Backend</span></div>
+          <div class="branch-line"><span class="branch-node">feature/ai-model</span><span class="branch-label">AI</span></div>
+          <div class="branch-line"><span class="branch-node">feature/ocr-upload</span><span class="branch-label">OCR</span></div>
+        </div>
+        <div class="merge-arrow">↓ All merge back into main ↓</div>
+      </div>
+      <div class="rule-box"><span class="rule-icon">⚠️</span><p><strong>Important rule:</strong> Do not normally code directly on <code>main</code>.</p></div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide5">
+    <div class="slide-content">
+      <h2 class="slide-title">Before Starting Any Task</h2>
+      <p class="step-desc">Always get the newest code first.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="code-title">terminal</span></div>
+        <pre><code><span class="comment"># Switch to main and pull latest</span>
+<span class="prompt">$</span> git switch main
+<span class="prompt">$</span> git pull origin main
+
+<span class="comment"># Create a new branch</span>
+<span class="prompt">$</span> git switch -c feature/login-ui
+
+<span class="comment"># Check your branch</span>
+<span class="prompt">$</span> git branch</code></pre>
+      </div>
+      <div class="output-box"><span class="output-line">* feature/login-ui</span><span class="output-line">  main</span></div>
+      <div class="simple-flow">
+        <div class="sf-box">Latest main</div><div class="sf-arrow">↓</div>
+        <div class="sf-box">New branch</div><div class="sf-arrow">↓</div>
+        <div class="sf-box highlight">Start coding</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide6">
+    <div class="slide-content">
+      <h2 class="slide-title">Save and Upload Your Work</h2>
+      <div class="code-block">
+        <div class="code-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="code-title">terminal</span></div>
+        <pre><code><span class="comment"># 1. Check what changed</span>
+<span class="prompt">$</span> git status
+
+<span class="comment"># 2. Review changes</span>
+<span class="prompt">$</span> git diff
+
+<span class="comment"># 3. Stage files</span>
+<span class="prompt">$</span> git add .
+
+<span class="comment"># 4. Commit with a message</span>
+<span class="prompt">$</span> git commit -m <span class="string">"Add login interface"</span>
+
+<span class="comment"># 5. Push to GitHub</span>
+<span class="prompt">$</span> git push -u origin feature/login-ui</code></pre>
+      </div>
+      <div class="simple-flow">
+        <div class="sf-box">Code</div><div class="sf-arrow">→</div>
+        <div class="sf-box">git add</div><div class="sf-arrow">→</div>
+        <div class="sf-box">git commit</div><div class="sf-arrow">→</div>
+        <div class="sf-box">git push</div><div class="sf-arrow">→</div>
+        <div class="sf-box highlight">GitHub</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide7">
+    <div class="slide-content">
+      <h2 class="slide-title">Pull Request & Merge</h2>
+      <div class="pr-flow">
+        <div class="pr-step"><div class="pr-circle">1</div><span class="pr-text">Your Branch</span></div>
+        <div class="pr-arrow">↓</div>
+        <div class="pr-step"><div class="pr-circle">2</div><span class="pr-text">Pull Request</span></div>
+        <div class="pr-arrow">↓</div>
+        <div class="pr-step"><div class="pr-circle">3</div><span class="pr-text">Quick Review</span></div>
+        <div class="pr-arrow">↓</div>
+        <div class="pr-step"><div class="pr-circle">4</div><span class="pr-text">Merge</span></div>
+        <div class="pr-arrow">↓</div>
+        <div class="pr-step"><div class="pr-circle main-circle">5</div><span class="pr-text">main</span></div>
+      </div>
+      <div class="checklist">
+        <h4>Before merging, quickly check:</h4>
+        <ul><li>✅ Does the feature work?</li><li>✅ Does the app still run?</li><li>✅ No secrets committed?</li><li>✅ No conflicts with other features?</li></ul>
+        <p class="hackathon-note">During the hackathon, keep reviews <strong>fast and practical</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide8">
+    <div class="slide-content">
+      <h2 class="slide-title">Keeping Your Branch Updated</h2>
+      <p class="step-desc">Someone else may merge new code while you're working.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="code-title">terminal</span></div>
+        <pre><code><span class="comment"># Update your local main</span>
+<span class="prompt">$</span> git switch main
+<span class="prompt">$</span> git pull origin main
+
+<span class="comment"># Return to your branch</span>
+<span class="prompt">$</span> git switch feature/backend-api
+
+<span class="comment"># Merge updated main into your branch</span>
+<span class="prompt">$</span> git merge main</code></pre>
+      </div>
+      <div class="simple-flow">
+        <div class="sf-box">GitHub main</div><div class="sf-arrow">↓</div>
+        <div class="sf-box">git pull</div><div class="sf-arrow">↓</div>
+        <div class="sf-box">Local main</div><div class="sf-arrow">↓</div>
+        <div class="sf-box">git merge</div><div class="sf-arrow">↓</div>
+        <div class="sf-box highlight">Your branch</div>
+      </div>
+      <div class="rule-box small"><span class="rule-icon">🔁</span><p><strong>Do this regularly during the hackathon.</strong></p></div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide9">
+    <div class="slide-content">
+      <h2 class="slide-title">Merge Conflicts</h2>
+      <p class="step-desc">Happens when two people modify the same part of a file.</p>
+      <div class="conflict-box">
+        <div class="conflict-header">❌ Conflict Example</div>
+        <pre class="conflict-code"><code><span class="conflict-marker">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+<span class="conflict-yours">PORT = 9000</span>
+<span class="conflict-marker">=======</span>
+<span class="conflict-theirs">PORT = 8080</span>
+<span class="conflict-marker">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</span></code></pre>
+      </div>
+      <div class="resolution">
+        <div class="res-header">✅ Fix manually, then:</div>
+        <div class="code-block small">
+          <pre><code><span class="prompt">$</span> git add .
+<span class="prompt">$</span> git commit -m <span class="string">"Resolve merge conflict"</span>
+<span class="prompt">$</span> git push</code></pre>
+        </div>
+      </div>
+      <div class="tip-box"><span class="tip-icon">💡</span><p><strong>Best way to avoid conflicts:</strong> Divide responsibilities between team members.</p></div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide10">
+    <div class="slide-content">
+      <h2 class="slide-title">Hackathon Git Rules</h2>
+      <div class="rules-grid">
+        <div class="rule-item"><span class="rule-num">1</span><div class="rule-content"><h4>Don't work directly on <code>main</code></h4><p>Use <code>feature/...</code> or <code>fix/...</code></p></div></div>
+        <div class="rule-item"><span class="rule-num">2</span><div class="rule-content"><h4>Pull before starting work</h4><code>git pull origin main</code></div></div>
+        <div class="rule-item"><span class="rule-num">3</span><div class="rule-content"><h4>Make small, clear commits</h4><p>Good: <code>"Add OCR upload endpoint"</code></p><p>Bad: <code>"update"</code></p></div></div>
+        <div class="rule-item"><span class="rule-num">4</span><div class="rule-content"><h4>Never commit secrets</h4><p>No <code>.env</code>, API keys, passwords, tokens</p></div></div>
+        <div class="rule-item"><span class="rule-num">5</span><div class="rule-content"><h4>Don't commit huge files</h4><p>No <code>model.gguf</code>, <code>node_modules/</code>, <code>venv/</code></p></div></div>
+        <div class="rule-item"><span class="rule-num">6</span><div class="rule-content"><h4>Communicate before modifying others' code</h4><p>Talk to your teammate first!</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide11">
+    <div class="slide-content">
+      <h2 class="slide-title">Cheat Sheet</h2>
+      <div class="cheat-grid">
+        <div class="cheat-block">
+          <div class="code-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="code-title">commands</span></div>
+          <pre class="cheat-code"><code><span class="comment"># Check project</span>
+<span class="prompt">$</span> git status
+
+<span class="comment"># Get latest main</span>
+<span class="prompt">$</span> git switch main
+<span class="prompt">$</span> git pull origin main
+
+<span class="comment"># Create branch</span>
+<span class="prompt">$</span> git switch -c feature/my-feature
+
+<span class="comment"># Check changes</span>
+<span class="prompt">$</span> git diff
+
+<span class="comment"># Stage & commit</span>
+<span class="prompt">$</span> git add .
+<span class="prompt">$</span> git commit -m <span class="string">"Describe change"</span>
+
+<span class="comment"># Push</span>
+<span class="prompt">$</span> git push -u origin feature/my-feature
+
+<span class="comment"># Update feature branch</span>
+<span class="prompt">$</span> git switch main
+<span class="prompt">$</span> git pull origin main
+<span class="prompt">$</span> git switch feature/my-feature
+<span class="prompt">$</span> git merge main</code></pre>
+        </div>
+        <div class="workflow-summary">
+          <h4>One workflow to remember:</h4>
+          <div class="workflow-steps">
+            <div class="ws-step">PULL MAIN</div><div class="ws-arrow">↓</div>
+            <div class="ws-step">CREATE BRANCH</div><div class="ws-arrow">↓</div>
+            <div class="ws-step">CODE</div><div class="ws-arrow">↓</div>
+            <div class="ws-step">TEST</div><div class="ws-arrow">↓</div>
+            <div class="ws-step">ADD</div><div class="ws-arrow">↓</div>
+            <div class="ws-step">COMMIT</div><div class="ws-arrow">↓</div>
+            <div class="ws-step">PUSH</div><div class="ws-arrow">↓</div>
+            <div class="ws-step">PULL REQUEST</div><div class="ws-arrow">↓</div>
+            <div class="ws-step">REVIEW</div><div class="ws-arrow">↓</div>
+            <div class="ws-step">MERGE</div><div class="ws-arrow">↓</div>
+            <div class="ws-step highlight">REPEAT</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Prev</button>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+  </div>
+</div>
+
+<script>
+let currentSlide = 1;
+const totalSlides = 11;
+function updateSlide() {
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+  document.getElementById('slide' + currentSlide).classList.add('active');
+  document.getElementById('slideCounter').textContent = currentSlide + ' / ' + totalSlides;
+  document.getElementById('progressFill').style.width = (currentSlide / totalSlides * 100) + '%';
+  document.getElementById('prevBtn').disabled = currentSlide === 1;
+  document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+}
+function changeSlide(dir) {
+  const newSlide = currentSlide + dir;
+  if (newSlide >= 1 && newSlide <= totalSlides) { currentSlide = newSlide; updateSlide(); }
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === ' ') { changeSlide(1); }
+  else if (e.key === 'ArrowLeft') { changeSlide(-1); }
+});
+updateSlide();
+</script>
+</body>
+</html>
