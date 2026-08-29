@@ -127,7 +127,7 @@ def load_demo_conversation() -> None:
 def request_deal(current_user_id: str, listing_id: str) -> dict | None:
     with _lock:
         item = listing(listing_id)
-        if not item or item["sellerId"] == current_user_id:
+        if not item or item.get("sold") or item["sellerId"] == current_user_id:
             return None
         existing = deal_for(listing_id, current_user_id)
         if existing and existing["status"] != "completed":
@@ -154,6 +154,8 @@ def approve_deal(current_user_id: str, deal_id: str) -> dict | None:
         deal = next((d for d in _state["deals"] if d["id"] == deal_id), None)
         if not deal or deal["sellerId"] != current_user_id:
             return None
+        if deal["status"] != "requested":
+            return None
         deal["status"] = "approved"
         deal["meetupCode"] = _meetup_code()
         return copy.deepcopy(deal)
@@ -162,7 +164,7 @@ def approve_deal(current_user_id: str, deal_id: str) -> dict | None:
 def cancel_deal(deal_id: str) -> dict | None:
     with _lock:
         deal = next((d for d in _state["deals"] if d["id"] == deal_id), None)
-        if not deal:
+        if not deal or deal["status"] not in ("requested", "approved"):
             return None
         deal["status"] = "cancelled"
         buyer = user(deal["buyerId"])
@@ -172,10 +174,12 @@ def cancel_deal(deal_id: str) -> dict | None:
         return copy.deepcopy(deal)
 
 
-def confirm_deal(deal_id: str, code: str) -> dict | None:
+def confirm_deal(deal_id: str, code: str, current_user_id: str) -> dict | None:
     with _lock:
         deal = next((d for d in _state["deals"] if d["id"] == deal_id), None)
-        if not deal or not deal.get("meetupCode"):
+        if not deal or deal["status"] != "approved" or not deal.get("meetupCode"):
+            return None
+        if current_user_id != deal["buyerId"]:
             return None
         if deal["meetupCode"] != code.strip():
             return None

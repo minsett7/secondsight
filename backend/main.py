@@ -147,10 +147,11 @@ def cancel_deal(deal_id: str, x_user_id: str | None = Header(default="u_buyer"))
 
 @app.post("/api/deals/{deal_id}/confirm")
 def confirm_deal(deal_id: str, body: ConfirmIn, x_user_id: str | None = Header(default="u_buyer")):
-    deal = store.confirm_deal(deal_id, body.code)
+    user_id = _uid(x_user_id)
+    deal = store.confirm_deal(deal_id, body.code, user_id)
     if not deal:
         raise HTTPException(400, "Meetup key does not match")
-    return _state(_uid(x_user_id))
+    return _state(user_id)
 
 
 @app.post("/api/listings/{listing_id}/rate")

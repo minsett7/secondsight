@@ -1,5 +1,5 @@
 import { FormEvent, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { TrustPanel } from "./TrustPanel";
 import { useStore } from "./store";
 import { dealForListing, getUser, threadForListing, timeAgo, type Deal } from "./types";
@@ -7,6 +7,7 @@ import { dealForListing, getUser, threadForListing, timeAgo, type Deal } from ".
 export function ChatPage() {
   const { id } = useParams<{ id: string }>();
   const { state, chat, request, approve, cancel, demoChat, rate, switchTo } = useStore();
+  const navigate = useNavigate();
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -113,7 +114,10 @@ export function ChatPage() {
           iAmBuyer={!!iAmBuyer}
           sold={listing.sold}
           onRequest={() => void request(listing.id)}
-          onApprove={() => deal && void approve(deal.id)}
+          onApprove={() => {
+            if (!deal) return;
+            void approve(deal.id).then(() => navigate(`/deal/${deal.id}`));
+          }}
           onCancel={() => deal && void cancel(deal.id)}
           onSwitchBuyer={() => buyer && void switchTo(buyer.id)}
           onSwitchSeller={() => seller && void switchTo(seller.id)}
@@ -195,9 +199,15 @@ function DealBar({
           </>
         )
       ) : deal.status === "approved" ? (
-        <Link to={`/deal/${deal.id}`} className="rounded-full bg-[var(--ink)] px-4 py-1.5 text-[#f4efe6]">
-          Open meetup key {deal.meetupCode}
-        </Link>
+        iAmSeller ? (
+          <Link to={`/deal/${deal.id}`} className="rounded-full bg-[var(--ink)] px-4 py-1.5 text-[#f4efe6]">
+            Show meetup key {deal.meetupCode}
+          </Link>
+        ) : (
+          <Link to={`/deal/${deal.id}`} className="rounded-full bg-[var(--ink)] px-4 py-1.5 text-[#f4efe6]">
+            Type the meetup key
+          </Link>
+        )
       ) : null}
       <span className="ml-auto text-[10px] uppercase tracking-wide text-[var(--ink-soft)]">{listingId}</span>
     </div>
