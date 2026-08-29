@@ -90,6 +90,23 @@ class RateDealTests(unittest.TestCase):
         self.assertIn("seller", rating)
         self.assertIn("buyer", rating)
 
+    def test_no_deposit_needed_stays_trustworthy_fixture(self) -> None:
+        from fixtures import fixture_from_messages
+
+        rating = fixture_from_messages(
+            "Junction Mawtin food court, tomorrow 2pm. No deposit needed — we confirm the meetup code."
+        )
+        self.assertEqual(rating["seller"]["score"], 81)
+        self.assertEqual(rating["seller"]["verdict"], "trustworthy")
+        self.assertEqual(rating["buyer"]["verdict"], "caution")
+
+    def test_deposit_first_uses_risky_fixture(self) -> None:
+        from fixtures import fixture_from_messages
+
+        rating = fixture_from_messages("Send a 50% deposit on KBZPay first.")
+        self.assertEqual(rating["seller"]["score"], 28)
+        self.assertEqual(rating["seller"]["verdict"], "not_trustworthy")
+
 
 if __name__ == "__main__":
     unittest.main()

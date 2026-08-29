@@ -93,11 +93,17 @@ RISK_RE = re.compile(
     re.I,
 )
 SAFE_RE = re.compile(r"junction|mall|food court|public|tomorrow|2\s?pm|တွေ့", re.I)
+# Demo chat says "No deposit needed" — that must not look like a deposit scam.
+NEGATED_DEPOSIT_RE = re.compile(
+    r"no deposit(?: needed)?|without (?:a )?deposit|don'?t (?:need|send) a deposit",
+    re.I,
+)
 
 
 def fixture_from_messages(text: str) -> dict:
-    if RISK_RE.search(text or ""):
+    cleaned = NEGATED_DEPOSIT_RE.sub(" ", text or "")
+    if RISK_RE.search(cleaned):
         return RISKY_RATE
-    if SAFE_RE.search(text or ""):
+    if SAFE_RE.search(cleaned):
         return DEMO_RATE
     return DEMO_RATE

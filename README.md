@@ -40,6 +40,22 @@ Open http://localhost:5173
 
 Vite proxies `/api` to FastAPI. Without `GEMINI_API_KEY`, ratings still work via fixtures.
 
+## Test
+
+From `backend/`, the suite walks the frozen handshake (seed → chat → rate → request → approve → wrong code → confirm → reset) plus Gemini fixture fallback:
+
+```bash
+cd backend
+python -m unittest test_e2e test_rater -v
+```
+
+Frontend compile check:
+
+```bash
+cd frontend
+npm run build
+```
+
 ## Deploy
 
 | Piece | Where | Why |

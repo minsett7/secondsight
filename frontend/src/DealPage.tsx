@@ -34,6 +34,7 @@ export function DealPage() {
 
   async function onConfirm(e: FormEvent) {
     e.preventDefault();
+    if (!deal) return;
     const ok = await confirm(deal.id, code);
     setMismatch(!ok);
   }
