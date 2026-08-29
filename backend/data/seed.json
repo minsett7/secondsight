@@ -7,9 +7,9 @@
       "city": "Yangon",
       "bio": "Sells phones and small appliances. Prefers mall meetups.",
       "memberSince": "2023-04",
-      "completedDeals": 8,
+      "completedDeals": 11,
       "failedDeals": 1,
-      "avgRating": 4.6,
+      "avgRating": 4.5,
       "cancellations": 0,
       "noShows": 0,
       "ghosts": 0,
@@ -23,10 +23,10 @@
       "city": "Yangon",
       "bio": "Buys used electronics. Sometimes cancels after work runs late.",
       "memberSince": "2024-11",
-      "completedDeals": 3,
+      "completedDeals": 5,
       "failedDeals": 0,
-      "avgRating": 4.1,
-      "cancellations": 2,
+      "avgRating": 4.0,
+      "cancellations": 3,
       "noShows": 1,
       "ghosts": 0,
       "itemNotAsDescribed": 0,
@@ -104,6 +104,27 @@
       "from": "u_seller",
       "text": "Yes Aye, still available. Battery 84%, Face ID ok. I can meet at Junction Mawtin food court.",
       "at": "2026-08-28T08:20:00.000Z"
+    },
+    {
+      "id": "m3",
+      "listingId": "l1",
+      "from": "u_buyer",
+      "text": "Can you send a photo of the back scratches? Cash at the food court is fine — no deposit.",
+      "at": "2026-08-28T08:28:00.000Z"
+    },
+    {
+      "id": "m4",
+      "listingId": "l1",
+      "from": "u_seller",
+      "text": "Light marks near the camera. Phone only, charger not included. Junction Mawtin tomorrow afternoon works.",
+      "at": "2026-08-28T08:35:00.000Z"
+    },
+    {
+      "id": "m5",
+      "listingId": "l3",
+      "from": "u_buyer",
+      "text": "Ko Min, is the Tiger cooker still for sale? Inner pot marks only, right?",
+      "at": "2026-08-28T10:02:00.000Z"
     }
   ],
   "deals": []
