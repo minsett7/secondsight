@@ -2,9 +2,6 @@ import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "./store";
 
-const fieldClass =
-  "w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--teal)]";
-
 export function SellPage() {
   const { listItem } = useStore();
   const navigate = useNavigate();
@@ -33,50 +30,78 @@ export function SellPage() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <h1 className="text-3xl" style={{ fontFamily: "var(--font-display)" }}>
-        List an item
+      <h1 className="page-title" style={{ fontSize: 28 }}>
+        Sell an item
       </h1>
-      <p className="mt-1 mb-6 text-sm text-[var(--ink-soft)]">
-        Posted as the current user. Switch in the header to sell as Ko Min.
+      <p className="meta mt-1 mb-5">
+        Listed as the current user. Switch identity in the header to sell as someone else.
       </p>
-      <form
-        onSubmit={(e) => void onSubmit(e)}
-        className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5"
-      >
-        <label className="block text-sm">
-          <span className="mb-1 block text-[var(--ink-soft)]">Title</span>
-          <input required value={title} onChange={(e) => setTitle(e.target.value)} className={fieldClass} />
+      <form onSubmit={(e) => void onSubmit(e)} className="card space-y-4 p-4 sm:p-5">
+        <label className="block">
+          <span className="field-label">Title</span>
+          <input
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="field"
+          />
         </label>
-        <label className="block text-sm">
-          <span className="mb-1 block text-[var(--ink-soft)]">Title (Burmese, optional)</span>
-          <input value={titleMy} onChange={(e) => setTitleMy(e.target.value)} className={fieldClass} />
+        <label className="block">
+          <span className="field-label">Title (Burmese, optional)</span>
+          <input
+            value={titleMy}
+            onChange={(e) => setTitleMy(e.target.value)}
+            className="field my-text"
+          />
         </label>
-        <label className="block text-sm">
-          <span className="mb-1 block text-[var(--ink-soft)]">Category</span>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className={fieldClass}>
+        <label className="block">
+          <span className="field-label">Category</span>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="field"
+          >
             <option value="phone">Phone</option>
             <option value="bike">Bike</option>
             <option value="appliance">Appliance</option>
             <option value="other">Other</option>
           </select>
         </label>
-        <label className="block text-sm">
-          <span className="mb-1 block text-[var(--ink-soft)]">Price (Kyat)</span>
-          <input type="number" min={0} value={priceKyat} onChange={(e) => setPriceKyat(e.target.value)} className={fieldClass} />
+        <label className="block">
+          <span className="field-label">Price (Kyat)</span>
+          <input
+            type="number"
+            min={0}
+            value={priceKyat}
+            onChange={(e) => setPriceKyat(e.target.value)}
+            className="field"
+          />
         </label>
-        <label className="block text-sm">
-          <span className="mb-1 block text-[var(--ink-soft)]">City</span>
-          <input value={city} onChange={(e) => setCity(e.target.value)} className={fieldClass} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="field-label">City</span>
+            <input value={city} onChange={(e) => setCity(e.target.value)} className="field" />
+          </label>
+          <label className="block">
+            <span className="field-label">Condition</span>
+            <input
+              value={condition}
+              onChange={(e) => setCondition(e.target.value)}
+              className="field"
+            />
+          </label>
+        </div>
+        <label className="block">
+          <span className="field-label">Description</span>
+          <textarea
+            required
+            rows={4}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="field"
+          />
         </label>
-        <label className="block text-sm">
-          <span className="mb-1 block text-[var(--ink-soft)]">Condition</span>
-          <input value={condition} onChange={(e) => setCondition(e.target.value)} className={fieldClass} />
-        </label>
-        <label className="block text-sm">
-          <span className="mb-1 block text-[var(--ink-soft)]">Description</span>
-          <textarea required rows={4} value={description} onChange={(e) => setDescription(e.target.value)} className={fieldClass} />
-        </label>
-        <button type="submit" className="w-full rounded-full bg-[var(--teal)] py-2.5 text-sm text-[#f4efe6]">
+        <button type="submit" className="btn btn-primary btn-block">
           Publish listing
         </button>
       </form>

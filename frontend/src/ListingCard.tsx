@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import type { Listing, User } from "./types";
-import { CATEGORY_LABEL, kyat } from "./types";
+import type { Listing, PersonTrust, User } from "./types";
+import { kyat } from "./types";
 
 const MARK: Record<string, string> = {
   phone: "▣",
@@ -9,33 +9,69 @@ const MARK: Record<string, string> = {
   other: "○",
 };
 
-export function ListingCard({ listing, seller }: { listing: Listing; seller: User | undefined }) {
+function TrustMeta({
+  seller,
+  trust,
+}: {
+  seller?: User;
+  trust?: PersonTrust;
+}) {
+  if (trust) {
+    const tone =
+      trust.verdict === "trustworthy"
+        ? ""
+        : trust.verdict === "caution"
+          ? "warn"
+          : "risk";
+    return (
+      <span className={`trust-mini ${tone}`}>
+        {trust.verdict === "trustworthy" ? "✓ " : ""}
+        {trust.score}/100
+      </span>
+    );
+  }
+  if (!seller) return null;
+  const risk =
+    seller.failedDeals + seller.cancellations + seller.noShows + seller.itemNotAsDescribed;
+  if (seller.completedDeals > 0 && risk === 0) {
+    return <span className="trust-mini">✓ {seller.completedDeals} sold</span>;
+  }
   return (
-    <Link
-      to={`/listing/${listing.id}`}
-      className="group flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-    >
-      <div className="mb-3 flex h-28 items-end justify-between rounded-xl bg-[var(--paper-2)] px-4 py-3">
-        <span className="text-3xl text-[var(--teal)]">{MARK[listing.category] || "○"}</span>
-        <span className="text-xs uppercase tracking-widest text-[var(--ink-soft)]">
-          {CATEGORY_LABEL[listing.category] || listing.category}
-        </span>
-      </div>
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="text-lg leading-tight" style={{ fontFamily: "var(--font-display)" }}>
-          {listing.title}
-        </h3>
+    <span className="trust-mini muted">
+      {seller.avgRating.toFixed(1)}★ · {seller.completedDeals} sold
+    </span>
+  );
+}
+
+export function ListingCard({
+  listing,
+  seller,
+  trust,
+}: {
+  listing: Listing;
+  seller: User | undefined;
+  trust?: PersonTrust;
+}) {
+  return (
+    <Link to={`/listing/${listing.id}`} className="product-card">
+      <div className="product-media">
+        <span className="product-media-mark">{MARK[listing.category] || "○"}</span>
+        <span className="badge badge-condition">{listing.condition}</span>
         {listing.sold ? (
-          <span className="rounded-full bg-[var(--paper-2)] px-2 py-0.5 text-[10px] uppercase tracking-wide">
+          <span className="badge badge-neutral" style={{ left: "auto", right: 8 }}>
             Sold
           </span>
         ) : null}
       </div>
-      <p className="mt-1 text-sm font-semibold text-[var(--teal)]">{kyat(listing.priceKyat)}</p>
-      <p className="mt-2 line-clamp-2 text-sm text-[var(--ink-soft)]">{listing.description}</p>
-      <p className="mt-3 text-xs text-[var(--ink-soft)]">
-        {seller?.name ?? "Seller"} · {listing.city} · {listing.condition}
-      </p>
+      <div className="product-body">
+        <h3 className="product-title">{listing.title}</h3>
+        <p className="product-price">{kyat(listing.priceKyat)}</p>
+        <div className="product-meta-row">
+          <span className="meta">{seller?.name ?? "Seller"}</span>
+          <TrustMeta seller={seller} trust={trust} />
+        </div>
+        <p className="meta">{listing.city}</p>
+      </div>
     </Link>
   );
 }

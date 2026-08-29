@@ -1,8 +1,26 @@
 import { FormEvent, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { TrustChip } from "./RiskAlert";
 import { TrustPanel } from "./TrustPanel";
 import { useStore } from "./store";
-import { dealForListing, getUser, threadForListing, timeAgo, type Deal } from "./types";
+import {
+  dealForListing,
+  getUser,
+  kyat,
+  threadForListing,
+  timeAgo,
+  type Deal,
+  type PersonTrust,
+  type TrustFlag,
+  type User,
+} from "./types";
+
+const MARK: Record<string, string> = {
+  phone: "▣",
+  bike: "△",
+  appliance: "◇",
+  other: "○",
+};
 
 export function ChatPage() {
   const { id } = useParams<{ id: string }>();
@@ -26,7 +44,12 @@ export function ChatPage() {
   const buyer = getUser(state, buyerId);
   const rating = listing ? state.ratings[listing.id] : undefined;
   const iAmSeller = listing?.sellerId === state.currentUserId;
-  const iAmBuyer = state.currentUserId === buyerId && !iAmSeller;
+
+  const liveFlags = useMemo(() => {
+    if (!rating) return [] as TrustFlag[];
+    const mine = iAmSeller ? rating.buyer : rating.seller;
+    return (mine?.flags ?? []).filter((f) => f.polarity === "negative").slice(0, 2);
+  }, [rating, iAmSeller]);
 
   async function refreshTrust() {
     if (!listing) return;
@@ -49,68 +72,96 @@ export function ChatPage() {
     setText("");
   }
 
-  if (!listing) return <p>Listing not found.</p>;
+  if (!listing) return <p className="meta">Listing not found.</p>;
+
+  const counterpartyTrust = iAmSeller ? rating?.buyer : rating?.seller;
+  const counterparty = iAmSeller ? buyer : seller;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-      <section className="flex min-h-[28rem] flex-col rounded-2xl border border-[var(--line)] bg-[var(--card)]">
-        <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
-          <div>
-            <p className="text-xs text-[var(--ink-soft)]">Chat on</p>
-            <h1 className="text-lg" style={{ fontFamily: "var(--font-display)" }}>
-              {listing.title}
-            </h1>
+    <div className="chat-layout">
+      <section className="card chat-shell">
+        <div className="chat-header">
+          <div className="chat-thumb" aria-hidden>
+            {MARK[listing.category] || "○"}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[15px] font-semibold">{listing.title}</h1>
+            <p className="price mt-0.5" style={{ fontSize: 15 }}>
+              {kyat(listing.priceKyat)}
+            </p>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+              <span className="meta">{counterparty?.name}</span>
+              {counterpartyTrust ? (
+                <TrustChip
+                  score={counterpartyTrust.score}
+                  verdict={counterpartyTrust.verdict}
+                />
+              ) : null}
+            </div>
           </div>
           <button
             type="button"
             onClick={() => void demoChat(listing.id)}
-            className="text-xs text-[var(--teal)] hover:underline"
+            className="btn btn-ghost btn-sm shrink-0"
           >
-            Load demo conversation
+            Demo chat
           </button>
         </div>
-        <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
+
+        {liveFlags.length > 0 ? (
+          <div className="pt-2">
+            {liveFlags.map((f) => (
+              <div key={f.id} className="chat-alert">
+                <strong>
+                  {f.severity === "high" ? "Risk signal" : "Safety notice"}
+                </strong>
+                {f.message}
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        <div className="chat-messages">
           {messages.length === 0 ? (
-            <p className="text-sm text-[var(--ink-soft)]">
-              No messages yet. Ask about condition, then agree a public meetup.
+            <p className="meta">
+              No messages yet. Ask about condition, agree a public meetup, then request to buy.
             </p>
           ) : (
             messages.map((m) => {
               const mine = m.from === state.currentUserId;
               const name = getUser(state, m.from)?.name ?? "Someone";
               return (
-                <div key={m.id} className={`max-w-[85%] ${mine ? "ml-auto text-right" : ""}`}>
-                  <p className="text-[10px] uppercase tracking-wide text-[var(--ink-soft)]">
+                <div key={m.id} className={mine ? "ml-auto text-right" : ""}>
+                  <p className="meta mb-0.5 text-[11px]">
                     {name} · {timeAgo(m.at)}
                   </p>
-                  <p
-                    className={`mt-0.5 rounded-2xl px-3 py-2 text-sm ${
-                      mine ? "bg-[var(--teal)] text-[#f4efe6]" : "bg-[var(--paper)]"
-                    }`}
-                  >
-                    {m.text}
-                  </p>
+                  <p className={`bubble ${mine ? "bubble-mine" : "bubble-theirs"}`}>{m.text}</p>
                 </div>
               );
             })
           )}
         </div>
-        <form onSubmit={(e) => void onSend(e)} className="flex gap-2 border-t border-[var(--line)] p-3">
+
+        <form onSubmit={(e) => void onSend(e)} className="chat-compose">
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Agree a public place and time…"
-            className="flex-1 rounded-full border border-[var(--line)] px-4 py-2 text-sm outline-none"
+            placeholder="Message about meetup time & place…"
+            className="field min-w-0 flex-1"
           />
-          <button type="submit" className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-[#f4efe6]">
+          <button type="submit" className="btn btn-primary shrink-0">
             Send
           </button>
         </form>
+
         <DealBar
           listingId={listing.id}
+          listingTitle={listing.title}
+          listingCategory={listing.category}
           deal={deal}
+          buyer={buyer}
+          buyerTrust={rating?.buyer}
           iAmSeller={!!iAmSeller}
-          iAmBuyer={!!iAmBuyer}
           sold={listing.sold}
           onRequest={() => void request(listing.id)}
           onApprove={() => deal && void approve(deal.id)}
@@ -119,24 +170,30 @@ export function ChatPage() {
           onSwitchSeller={() => seller && void switchTo(seller.id)}
         />
       </section>
-      <TrustPanel
-        seller={seller}
-        buyer={buyer}
-        rating={rating}
-        loading={loading}
-        error={error}
-        source={source}
-        onRefresh={() => void refreshTrust()}
-      />
+
+      <div className="min-w-0">
+        <TrustPanel
+          seller={seller}
+          buyer={buyer}
+          rating={rating}
+          loading={loading}
+          error={error}
+          source={source}
+          onRefresh={() => void refreshTrust()}
+        />
+      </div>
     </div>
   );
 }
 
 function DealBar({
   listingId,
+  listingTitle,
+  listingCategory,
   deal,
+  buyer,
+  buyerTrust,
   iAmSeller,
-  iAmBuyer,
   sold,
   onRequest,
   onApprove,
@@ -145,9 +202,12 @@ function DealBar({
   onSwitchSeller,
 }: {
   listingId: string;
+  listingTitle: string;
+  listingCategory: string;
   deal: Deal | undefined;
+  buyer?: User;
+  buyerTrust?: PersonTrust;
   iAmSeller: boolean;
-  iAmBuyer: boolean;
   sold: boolean;
   onRequest: () => void;
   onApprove: () => void;
@@ -155,51 +215,117 @@ function DealBar({
   onSwitchBuyer: () => void;
   onSwitchSeller: () => void;
 }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-[var(--line)] bg-[var(--paper)] px-3 py-3 text-sm">
-      {sold || deal?.status === "completed" ? (
-        <span className="font-medium text-[var(--teal)]">Deal successful — handshake confirmed.</span>
-      ) : !deal ? (
-        iAmBuyer || !iAmSeller ? (
-          <button type="button" onClick={onRequest} className="rounded-full bg-[var(--teal)] px-4 py-1.5 text-[#f4efe6]">
-            Request to buy
-          </button>
-        ) : (
-          <span className="text-[var(--ink-soft)]">
-            Switch to the buyer to request.{" "}
-            <button type="button" className="underline" onClick={onSwitchBuyer}>
-              Switch
-            </button>
-          </span>
-        )
-      ) : deal.status === "requested" ? (
-        iAmSeller ? (
+  if (sold || deal?.status === "completed") {
+    return (
+      <div className="request-card">
+        <p className="text-[14px] font-semibold" style={{ color: "var(--good)" }}>
+          ✓ Transaction completed
+        </p>
+      </div>
+    );
+  }
+
+  if (!deal) {
+    return (
+      <div className="request-card">
+        {!iAmSeller ? (
           <>
-            <span>Buyer requested this item.</span>
-            <button type="button" onClick={onApprove} className="rounded-full bg-[var(--teal)] px-3 py-1 text-[#f4efe6]">
-              Approve & share key
+            <p className="text-[14px] font-semibold">Ready to buy?</p>
+            <p className="meta mt-0.5">Send a request so the seller can review your profile.</p>
+            <div className="request-card-actions">
+              <button type="button" onClick={onRequest} className="btn btn-primary">
+                Request to buy
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="meta">
+            Waiting for a buyer request.{" "}
+            <button
+              type="button"
+              className="font-semibold"
+              style={{ color: "var(--primary)" }}
+              onClick={onSwitchBuyer}
+            >
+              Switch to buyer
             </button>
-            <button type="button" onClick={onCancel} className="text-xs underline">
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (deal.status === "requested") {
+    if (iAmSeller) {
+      return (
+        <div className="request-card">
+          <p className="trust-section-label mb-2">Order request</p>
+          <div className="request-order">
+            <div className="request-thumb" aria-hidden>
+              {MARK[listingCategory] || "○"}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-semibold truncate">{listingTitle}</p>
+              <p className="mt-1 text-[14px] font-medium">{buyer?.name ?? "Buyer"}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                {buyerTrust ? (
+                  <TrustChip score={buyerTrust.score} verdict={buyerTrust.verdict} />
+                ) : (
+                  <span className="badge badge-neutral">Trust not rated</span>
+                )}
+              </div>
+              {buyer ? (
+                <p className="meta mt-1">
+                  {buyer.completedDeals} purchases · {buyer.cancellations} cancellations
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <div className="request-card-actions">
+            <button type="button" onClick={onApprove} className="btn btn-primary">
+              Accept
+            </button>
+            <button type="button" onClick={onCancel} className="btn btn-danger btn-sm">
               Decline
             </button>
-          </>
-        ) : (
-          <>
-            <span>Waiting for the seller to approve.</span>
-            <button type="button" className="underline" onClick={onSwitchSeller}>
-              Switch to seller
-            </button>
-            <button type="button" onClick={onCancel} className="text-xs underline">
-              Cancel request
-            </button>
-          </>
-        )
-      ) : deal.status === "approved" ? (
-        <Link to={`/deal/${deal.id}`} className="rounded-full bg-[var(--ink)] px-4 py-1.5 text-[#f4efe6]">
-          Open meetup key {deal.meetupCode}
-        </Link>
-      ) : null}
-      <span className="ml-auto text-[10px] uppercase tracking-wide text-[var(--ink-soft)]">{listingId}</span>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="request-card">
+        <p className="text-[14px] font-semibold">Request sent</p>
+        <p className="meta mt-0.5">Waiting for the seller to accept.</p>
+        <div className="request-card-actions">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onSwitchSeller}>
+            Switch to seller
+          </button>
+          <button type="button" onClick={onCancel} className="btn btn-ghost btn-sm">
+            Cancel request
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (deal.status === "approved") {
+    return (
+      <div className="request-card">
+        <p className="text-[14px] font-semibold">Deal approved</p>
+        <p className="meta mt-0.5">Open the meetup key to complete the purchase.</p>
+        <div className="request-card-actions">
+          <Link to={`/deal/${deal.id}`} className="btn btn-primary">
+            Open meetup key {deal.meetupCode}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="request-card">
+      <span className="meta text-[11px]">{listingId}</span>
     </div>
   );
 }
